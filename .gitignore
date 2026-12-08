@@ -1,0 +1,27 @@
+# UE5 build artifacts & caches (never commit)
+GS_StyleDemo/Binaries/
+GS_StyleDemo/DerivedDataCache/
+GS_StyleDemo/Intermediate/
+GS_StyleDemo/Saved/
+GS_StyleDemo/Plugins/
+GS_StyleDemo/*.zip
+GS_StyleDemo/*.spz
+GS_StyleDemo/Content/Splats/
+
+# Large 3DGS model files & raw videos (>100MB GitHub limit)
+*.ply
+*.spz
+*.sog
+*.splat
+*.mp4
+*.mov
+*.zip
+*.7z
+
+# Python caches
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.DS_Store
+Thumbs.db
