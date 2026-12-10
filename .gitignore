@@ -1,14 +1,27 @@
-# UE5 build artifacts & caches (never commit)
+# UE5 build artifacts, caches & personal folders (never commit)
 GS_StyleDemo/Binaries/
 GS_StyleDemo/DerivedDataCache/
 GS_StyleDemo/Intermediate/
 GS_StyleDemo/Saved/
 GS_StyleDemo/Plugins/
+GS_StyleDemo/Content/Developers/
+GS_StyleDemo/Content/Collections/
+GS_StyleDemo/Content/Splats/
 GS_StyleDemo/*.zip
 GS_StyleDemo/*.spz
-GS_StyleDemo/Content/Splats/
 
-# Large 3DGS model files & raw videos (>100MB GitHub limit)
+# IDE & Visual Studio generated files
+.vs/
+.idea/
+*.sln
+*.suo
+*.opensdf
+*.sdf
+*.VC.db
+
+# Local raw assets & archived files (>100MB GitHub limit)
+RawData/
+Archive/
 *.ply
 *.spz
 *.sog

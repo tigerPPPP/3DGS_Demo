@@ -39,7 +39,7 @@ flowchart LR
   - **漫反射与视角高光解耦调制**：分别调控 0 阶 DC 基底色温与 1–3 阶高光增益，并向 $L=1$ 注入虚拟方向光源；
   - 支持在 UE5 运行时通过 **`Q` / `E`** 动态切换 `1阶` / `3阶` 球谐，直观对比视角相关高光反射贡献。
 
-### 3. UE5 Compute Shader 轻量管线与深度感知多风格化 (`GS_StyleDemo/Stylize_Shader.hlsl`)
+### 3. UE5 Compute Shader 轻量管线与深度感知多风格化 (`GS_StyleDemo/Shaders/Stylize_Shader.hlsl`)
 - 摒弃高内存消耗的 Niagara 粒子方案，采用基于 Compute Shader 与视锥剔除的 **LCC4Unreal (`LCC2`)** 管线，并在 `DefaultEngine.ini` 关闭 Lumen / VSM / Nanite / TSR 以适配 6GB 显存；
 - 结合 `PostProcessInput0`（场景色彩）与 `LCC2` 原生输出的 `SceneDepth`（中位深度缓冲），编写 HLSL 后处理着色器实现 5 种模式实时无缝切换：
   - `[1]` 写实原图 / `[2]` 东方水墨国画（深度留白 + 墨韵量化） / `[3]` 赛博霓虹（双通道 Sobel 发光轮廓） / `[4]` 手绘素描（程序化交叉排线） / `[5]` 印象派油画（4 象限 Kuwahara 最小方差滤波）；
@@ -51,13 +51,17 @@ flowchart LR
 
 ```text
 .
-├── ply_to_spz.py                 # 3DGS 低透明剔除与 SPZ v2/v3 压缩编码器
-├── sh_relight_3dgs.py            # 3DGS 球谐函数 (SH) SO(3) 旋转与光照重构引擎
-├── autodl_train_3dgs.sh          # 云端视频抽帧 -> COLMAP -> 3DGS 一键训练脚本
+├── Scripts/
+│   ├── ply_to_spz.py                 # 3DGS 低透明剔除与 SPZ v2/v3 压缩编码器
+│   ├── sh_relight_3dgs.py            # 3DGS 球谐函数 (SH) SO(3) 旋转与光照重构引擎
+│   └── autodl_train_3dgs.sh          # 云端视频抽帧 -> COLMAP -> 3DGS 一键训练脚本
+├── RawData/                          # 本地原始 .ply 点云与实拍视频（不入版本库）
 └── GS_StyleDemo/
-    ├── Stylize_Shader.hlsl       # UE5 深度感知多风格化 HLSL 后处理核心代码
-    ├── Config/DefaultEngine.ini  # 面向 RTX 3060 6GB 的 UE5 极限轻量化渲染配置
-    └── GS_StlyeDemo.uproject     # UE 5.8 工程文件
+    ├── Config/DefaultEngine.ini      # 面向 RTX 3060 6GB 的 UE5 极限轻量化渲染配置
+    ├── Content/                      # UE5 关卡、材质、UMG 及 .spz 运行时资产
+    ├── Plugins/LCC4Unreal/           # 第三方 3DGS 渲染插件（需自行放入，不入版本库）
+    ├── Shaders/Stylize_Shader.hlsl   # UE5 深度感知多风格化 HLSL 后处理核心代码
+    └── GS_StyleDemo.uproject         # UE 5.8 工程文件
 ```
 
 ---
@@ -66,11 +70,11 @@ flowchart LR
 
 ```bash
 # 1. 将标准 3DGS .ply 剔除并压缩为 UE5 兼容的 SPZ v3
-python ply_to_spz.py scene.ply -o GS_StyleDemo/Content/Splats/scene.spz --min-opacity 0.05
+python Scripts/ply_to_spz.py RawData/scene.ply -o GS_StyleDemo/Content/Splats/scene.spz --min-opacity 0.05
 
 # 2. 生成 3D 球谐光照重构版本（sunset / moonlight / studio / cyber_relight）
-python sh_relight_3dgs.py scene.ply --preset sunset -o GS_StyleDemo/Content/Splats/scene_sunset.spz
-python sh_relight_3dgs.py scene.ply --preset moonlight -o GS_StyleDemo/Content/Splats/scene_moonlight.spz
+python Scripts/sh_relight_3dgs.py RawData/scene.ply --preset sunset -o GS_StyleDemo/Content/Splats/scene_sunset.spz
+python Scripts/sh_relight_3dgs.py RawData/scene.ply --preset moonlight -o GS_StyleDemo/Content/Splats/scene_moonlight.spz
 ```
 
-> **说明**：出于 GitHub 单文件大小限制，原始 `.ply`、压缩 `.spz` 模型及 UE5 第三方插件二进制文件（`LCC4Unreal`）未纳入版本库；请自行从 [XGrids LCC-3DGS-Unreal-Plugin](https://github.com/xgrids/LCC-3DGS-Unreal-Plugin) 获取对应 UE 版本的预编译插件放入 `GS_StyleDemo/Plugins/`。
+> **说明**：出于 GitHub 单文件大小限制，原始 `.ply`、压缩 `.spz` 模型及 UE5 第三方插件二进制文件（`LCC4Unreal`）未纳入版本库；请自行从 [XGrids LCC-3DGS-Unreal-Plugin](https://github.com/xgrids/LCC-3DGS-Unreal-Plugin) 获取对应 UE 版本的预编译插件放入 `GS_StyleDemo/Plugins/LCC4Unreal/`。

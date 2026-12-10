@@ -100,9 +100,9 @@ if [[ -f "${FINAL_PLY}" ]]; then
     echo "  [训练完成] 标准 3DGS 模型已导出至："
     echo "  ${EXPORT_PLY} ($(du -h "${EXPORT_PLY}" | cut -f1))"
     echo ""
-    echo "  下一步：将该 .ply 下载回本地 D:\\desktop\\lion\\obj1\\，然后执行："
-    echo "    python ply_to_spz.py ${SCENE_NAME}.ply -o GS_StyleDemo/Content/Splats/${SCENE_NAME}.spz"
-    echo "    python sh_relight_3dgs.py ${SCENE_NAME}.ply --preset sunset -o GS_StyleDemo/Content/Splats/${SCENE_NAME}_sunset.spz"
+    echo "  下一步：将该 .ply 下载回本地 RawData/ 目录，然后执行："
+    echo "    python Scripts/ply_to_spz.py RawData/${SCENE_NAME}.ply -o GS_StyleDemo/Content/Splats/${SCENE_NAME}.spz"
+    echo "    python Scripts/sh_relight_3dgs.py RawData/${SCENE_NAME}.ply --preset sunset -o GS_StyleDemo/Content/Splats/${SCENE_NAME}_sunset.spz"
     echo "============================================================"
 else
     echo "[错误] 未找到输出的 point_cloud.ply，请检查上方训练日志。"
